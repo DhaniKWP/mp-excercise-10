@@ -210,8 +210,8 @@ def send_notification():
     data = body.get("data") or {}
 
     errors = {}
-    if target_type not in ("user", "all", "topic"):
-        errors["target_type"] = "Harus 'user', 'all', atau 'topic'"
+    if target_type not in ("user", "all", "topic", "prodi"):
+        errors["target_type"] = "Harus 'user', 'all', 'topic', atau 'prodi'"
     if not title:
         errors["title"] = "Judul wajib diisi"
     if not text:
