@@ -222,6 +222,8 @@ def send_notification():
         errors["topic"] = "Nama topic wajib diisi"
     if target_type == "user" and not isinstance(body.get("user_id"), int):
         errors["user_id"] = "user_id (angka) wajib diisi"
+    if target_type == "prodi" and not str(body.get("prodi", "")).strip():
+        errors["prodi"] = "Prodi wajib diisi"
     if errors:
         return error("Data tidak valid", 422, errors)
 
