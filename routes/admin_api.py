@@ -233,6 +233,13 @@ def send_notification():
         if user is None:
             return error("User tujuan tidak ditemukan", 404)
         recipients, target = [user["id"]], user["email"]
+    elif target_type == "prodi":
+        prodi = str(body.get("prodi", "")).strip()
+        recipients = [
+            r["id"]
+            for r in query_all("SELECT id FROM users WHERE prodi = %s AND is_active = 1", (prodi,))
+        ]
+        target = prodi
     else:
         # "all" dan "topic": semua user aktif dianggap penerima,
         # karena aplikasi otomatis subscribe ke topic "kelas".
