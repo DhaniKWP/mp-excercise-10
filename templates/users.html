@@ -6,6 +6,14 @@
     <div class="toolbar">
         <input id="search" placeholder="Cari nama / email / NIM">
         <select id="prodi"><option value="">Semua prodi</option></select>
+        <select id="angkatan">
+            <option value="">Semua angkatan</option>
+            <option>2021</option>
+            <option>2022</option>
+            <option>2023</option>
+            <option>2024</option>
+            <option>2025</option>
+        </select>
         <select id="role">
             <option value="">Semua role</option>
             <option>mahasiswa</option><option>dosen</option><option>admin</option>
@@ -55,10 +63,11 @@ async function loadProdi() {
 }
 
 async function loadUsers() {
-    // Membangun query parameter: /api/users?search=..&prodi=..&role=..
+    // Membangun query parameter: /api/users?search=..&prodi=..&angkatan=..&role=..
     const params = new URLSearchParams();
     if ($('search').value) params.set('search', $('search').value);
     if ($('prodi').value) params.set('prodi', $('prodi').value);
+    if ($('angkatan').value) params.set('angkatan', $('angkatan').value);
     if ($('role').value) params.set('role', $('role').value);
     const url = '/api/users' + (params.toString() ? '?' + params : '');
 
@@ -136,7 +145,7 @@ $('btnDelete').addEventListener('click', async () => {
 
 $('btnSearch').addEventListener('click', () => loadUsers().catch(showGlobalError));
 $('search').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers().catch(showGlobalError); });
-['prodi', 'role'].forEach(id => $(id).addEventListener('change', () => loadUsers().catch(showGlobalError)));
+['prodi', 'angkatan', 'role'].forEach(id => $(id).addEventListener('change', () => loadUsers().catch(showGlobalError)));
 
 Promise.all([loadProdi(), loadUsers()]).catch(showGlobalError);
 </script>
