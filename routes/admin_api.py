@@ -123,6 +123,26 @@ def delete_user(user_id):
         return error("User tidak ditemukan", 404)
     return ok(None, "User dihapus (beserta device & kotak masuknya)")
 
+@bp.get("/users/<int:user_id>/notifications")
+def list_user_notifications(user_id):
+    if query_one("SELECT id FROM users WHERE id = %s", (user_id,)) is None:
+        return error("User tidak ditemukan", 404)
+
+    rows = query_all(
+        "SELECT n.*, r.is_read, r.read_at "
+        "FROM notification_recipients r "
+        "JOIN notifications n ON n.id = r.notification_id "
+        "WHERE r.user_id = %s "
+        "ORDER BY n.created_at DESC, n.id DESC",
+        (user_id,),
+    )
+    items = []
+    for row in rows:
+        row.pop("fcm_response", None)
+        notif = clean_notification(row)
+        notif["is_read"] = bool(row["is_read"])
+        items.append(notif)
+    return ok(items, total=len(items))
 
 @bp.get("/prodi")
 def list_prodi():
