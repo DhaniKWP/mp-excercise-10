@@ -1,6 +1,6 @@
 # Notification API + Web Admin (Python Flask + MySQL)
 
-Backend untuk **Materi 8 (API Fundamental)** dan **Materi 9 (Flutter + API)**.
+Backend untuk **Materi 8 (API Fundamental)**, **Materi 9 (Flutter + API)**, dan **Materi 10 (Pengembangan Fitur Web Admin & API)**.
 Satu aplikasi Flask yang melayani dua client:
 
 ```
@@ -11,7 +11,7 @@ Satu aplikasi Flask yang melayani dua client:
  Aplikasi Flutter ──http + Bearer Firebase ID token┘
 ```
 
-## Struktur
+## Struktur Proyek
 
 ```
 notification_api/
@@ -27,71 +27,70 @@ notification_api/
 │   └── web.py          ← halaman HTML web admin
 ├── templates/          ← send, users, devices, history (data diambil via fetch)
 ├── static/api.js       ← fungsi api() untuk memanggil API dari browser
+├── screenshot/         ← dokumentasi screenshot hasil pengujian
 ├── schema.sql          ← struktur database
 ├── seed.sql            ← data contoh (opsional)
 ├── Dockerfile, docker-compose.yml  ← alternatif menjalankan dengan Docker
 └── API_Postman_Collection.json
 ```
 
-## Menjalankan
+## Cara Menjalankan
 
-1. **MySQL**: buka Laragon → *Start All*. Import `schema.sql`, lalu `seed.sql` (opsional),
-   lewat HeidiSQL/phpMyAdmin, atau:
+1. **MySQL**: buka Laragon / MySQL Server. Import `schema.sql`, lalu `seed.sql` (opsional), lewat HeidiSQL/phpMyAdmin atau terminal:
+
    ```bash
    mysql -u root < schema.sql
    mysql -u root < seed.sql
    ```
+
 2. **Konfigurasi**: salin `.env.example` menjadi `.env`, lalu isi `ADMIN_API_KEY`.
-3. **Service account**: memakai `../notification_sender/service-account.json` (materi 7) secara otomatis,
-   atau taruh `service-account.json` di folder ini.
+
+3. **Service account**: memakai `../notification_sender/service-account.json` secara otomatis, atau taruh `service-account.json` di folder ini.
+
 4. **Install & jalankan**:
+
    ```bash
    cd notification_api
    python -m venv venv
-   venv\Scripts\activate          # Windows  (Linux/macOS: source venv/bin/activate)
+   source venv/bin/activate          # macOS/Linux (Windows: venv\Scripts\activate)
    pip install -r requirements.txt
    python app.py
    ```
-5. Buka http://localhost:5000, isi **API Key** di kanan atas, lalu klik **Simpan**.
 
-Saat start, terminal mencetak alamat untuk emulator (`10.0.2.2`) dan untuk HP fisik (IP WiFi laptop).
+5. Buka `http://localhost:5001`, isi **API Key** di kanan atas, lalu klik **Simpan**.
 
-## Alternatif: Docker Compose (tanpa Laragon & venv)
-
-Cukup **Docker Desktop**. MySQL, API, dan web admin berjalan dalam container.
-
-```bash
-cd notification_api
-copy .env.example .env          # Linux/macOS: cp .env.example .env  → isi ADMIN_API_KEY
-docker compose up --build       # Ctrl+C untuk berhenti
-```
-
-| Service | Isi | Dari laptop |
-|---|---|---|
-| `db`  | MySQL 8.4. `schema.sql` + `seed.sql` di-import **otomatis** saat pertama kali | `127.0.0.1:3307`, user `root`, password `MYSQL_ROOT_PASSWORD` (default `rahasia`) |
-| `api` | Flask `app.py` (API + web admin) | http://localhost:5000, emulator `http://10.0.2.2:5000/api` |
-
-- Folder ini di-mount ke container, jadi perubahan file `.py`/`html`/`js` langsung terpakai (Flask auto-restart).
-- `service-account.json` diberikan sebagai *Docker secret* (default `../notification_sender/service-account.json`, ubah lewat `SERVICE_ACCOUNT_PATH`), jadi tidak ikut masuk image. `.env` juga tidak ikut masuk image.
-- Port 3307 dipakai agar tidak bentrok dengan MySQL Laragon. Matikan `python app.py` lokal dulu karena sama-sama memakai port 5000.
-
-| Perintah | Fungsi |
-|---|---|
-| `docker compose up -d --build` | Jalankan di background |
-| `docker compose logs -f api` | Lihat log Flask |
-| `docker compose down` | Hentikan (data MySQL tetap ada) |
-| `docker compose down -v` | Hentikan + **hapus data**. Saat `up` berikutnya, `schema.sql`/`seed.sql` di-import ulang |
-| `docker compose exec db mysql -uroot -prahasia kampus_notif` | Masuk ke console MySQL |
-
-## Endpoint
+## Daftar Endpoint
 
 | Untuk | Header | Endpoint |
-|---|---|---|
+| --- | --- | --- |
 | Umum | – | `GET /api/health` |
-| Web admin | `X-API-Key` | `GET /api/stats`, `GET/PUT/DELETE /api/users[/<id>]`, `GET /api/prodi`, `GET/DELETE /api/devices[/<id>]`, `GET/POST /api/notifications`, `GET /api/notifications/<id>` |
+| Web admin | `X-API-Key` | `GET /api/stats`, `GET/PUT/DELETE /api/users[/<id>]`, `GET /api/users/<id>/notifications`, `GET /api/prodi`, `GET/DELETE /api/devices[/<id>]`, `GET/POST /api/notifications`, `GET /api/notifications/<id>` |
 | Aplikasi | `Authorization: Bearer <Firebase ID token>` | `POST /api/me/login`, `GET/PUT /api/me`, `POST/DELETE /api/me/devices`, `GET /api/me/notifications`, `PATCH /api/me/notifications/<id>/read`, `PATCH /api/me/notifications/read-all` |
 
-Rincian tiap endpoint ada di docstring `routes/admin_api.py` dan `routes/mobile_api.py`,
-dan contoh request ada di `API_Postman_Collection.json`.
+## Hasil Pengerjaan & Pengujian Latihan
 
-> ⚠️ `.env` dan `service-account.json` berisi rahasia. Keduanya sudah ada di `.gitignore`, jadi jangan dibagikan.
+### 1. Testing Filterisasi Angkatan (Web Data User)
+
+Menambahkan dropdown `<select id="angkatan">` pada halaman **Data User** (`templates/users.html`) dan mengirimkan parameter query `?angkatan=...` melalui `loadUsers()` ke endpoint `GET /api/users` untuk menyaring data mahasiswa berdasarkan tahun angkatan.
+
+![Testing Filterisasi Angkatan di Web Data User](screenshot/filter.png)
+
+### 2. Bukti Pengiriman Notifikasi per Prodi & Notifikasi Masuk di Aplikasi
+
+Pengujian pengiriman notifikasi dengan target **Per prodi** (`Teknik Informatika`) beserta *data payload* tambahan (`kategori=pengumuman`) melalui Web Admin, serta verifikasi notifikasi yang berhasil diterima pada aplikasi mobile Flutter.
+
+* **Pengiriman Notifikasi per Prodi & Request `POST /api/notifications` (Web Admin):**
+
+  ![Bukti Kirim Notifikasi per Prodi di Web Admin](screenshot/kirim-prodi.png)
+
+* **Detail Notifikasi & Payload Masuk di Aplikasi Flutter:**
+
+  ![Bukti Notifikasi Masuk di Aplikasi Flutter](screenshot/notif-app.png)
+
+### 3. Riwayat Notifikasi & Status Push FCM
+
+Halaman **Riwayat Notifikasi** (`templates/history.html`) menampilkan log notifikasi yang telah dikirim beserta label tujuan per prodi (`prodi: Teknik Informatika`), status pengiriman **Push FCM** (`1 ok`), dan jumlah penerima yang telah membaca.
+
+![Riwayat Notifikasi dan Status Push FCM](screenshot/riwayat.png)
+
+> ⚠️ `.env` dan `service-account.json` berisi kredensial rahasia dan sudah masuk dalam `.gitignore` agar tidak ter-upload ke repository.
